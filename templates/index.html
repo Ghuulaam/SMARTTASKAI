@@ -1,0 +1,1359 @@
+<!doctype html>
+<html lang="id">
+<head>
+  <meta charset="utf-8"/>
+  <meta name="viewport" content="width=device-width,initial-scale=1"/>
+  <title>SmartTask AI — Profil + Notepad & Drawing Pro</title>
+  <style>
+  :root{
+    /* PALLET LIGHT MODE (BIRU) */
+    --bg: #f3f4f6;              /* body background */
+    --bg-soft: #eef2ff;
+    --bg-elevated: #ffffff;
+    --card: #ffffff;
+    --card-soft: #f9fafb;
+    --border-subtle: #e5e7eb;
+
+    --accent: #3b82f6;          /* BIRU utama */
+    --accent-soft: rgba(59,130,246,0.12);
+
+    --text: #111827;            /* teks utama gelap */
+    --muted: #6b7280;
+    --danger: #ef4444;
+
+    --radius-lg: 16px;
+    --radius-md: 12px;
+    --radius-sm: 8px;
+
+    --shadow-soft: 0 18px 45px rgba(15,23,42,0.12);
+
+    --sidebar-width: 260px;
+
+    font-family: system-ui, -apple-system, BlinkMacSystemFont, "SF Pro Text",
+                  "Segoe UI", Roboto, Arial, sans-serif;
+  }
+
+  *{
+    box-sizing:border-box;
+  }
+
+  body{
+    margin:0;
+    min-height:100vh;
+    color:var(--text);
+    background:
+      radial-gradient(circle at top, #dbeafe 0, #f3f4f6 55%) fixed;
+    display:flex;
+    justify-content:center;
+    align-items:stretch;
+  }
+
+  /* WRAPPER */
+  .app{
+    width:100%;
+    max-width:1200px;
+    margin:16px;
+    display:grid;
+    grid-template-columns: var(--sidebar-width) minmax(0,1fr);
+    gap:16px;
+    border-radius:24px;
+    background:linear-gradient(135deg, #ffffff, #f9fafb);
+    border:1px solid #e5e7eb;
+    box-shadow:var(--shadow-soft);
+    overflow:hidden;
+  }
+
+  /* SIDEBAR */
+  .sidebar{
+    padding:16px 14px;
+    border-right:1px solid #e5e7eb;
+    background:linear-gradient(180deg, #eef2ff, #e0f2fe);
+    backdrop-filter:blur(24px);
+  }
+
+  .sidebar-header{
+    display:flex;
+    gap:12px;
+    align-items:center;
+    margin-bottom:18px;
+  }
+
+  .avatar{
+    width:56px;height:56px;border-radius:14px;
+    background:radial-gradient(circle at 20% 20%,#3b82f6,#2563eb,#1d4ed8);
+    display:flex;align-items:center;justify-content:center;
+    font-weight:800;font-size:20px;color:#eff6ff;
+    overflow:hidden;background-size:cover;background-position:center;
+    box-shadow:0 0 16px rgba(59,130,246,0.45);
+  }
+
+  .sidebar-title{
+    display:flex;
+    flex-direction:column;
+    gap:2px;
+  }
+
+  .sidebar-title-main{
+    font-weight:700;
+    font-size:15px;
+    color:#111827;
+  }
+
+  .sidebar-title-sub{
+    font-size:12px;
+    color:var(--muted);
+  }
+
+  .sidebar-plan-pill{
+    margin-top:4px;
+    display:inline-flex;
+    align-items:center;
+    gap:4px;
+    padding:2px 7px;
+    font-size:11px;
+    border-radius:999px;
+    border:1px solid #d1d5db;
+    color:var(--muted);
+    background:#ffffffaa;
+  }
+
+  .sidebar-plan-dot{
+    width:6px;height:6px;border-radius:999px;
+    background:var(--accent);
+    box-shadow:0 0 0 3px rgba(59,130,246,0.25);
+  }
+
+  nav.menu{
+    margin-top:8px;
+    display:flex;
+    flex-direction:column;
+    gap:4px;
+  }
+
+  .menu-group-label{
+    margin-top:10px;
+    font-size:11px;
+    text-transform:uppercase;
+    letter-spacing:0.08em;
+    color:#9ca3af;
+  }
+
+  .menu button{
+    display:flex;align-items:center;gap:10px;
+    padding:8px 9px;
+    border-radius:10px;
+    border:0;
+    background:transparent;
+    cursor:pointer;
+    text-align:left;
+    transition:
+      background .16s ease,
+      transform .08s ease,
+      box-shadow .16s ease,
+      color .16s ease;
+    color:#4b5563;
+    font-size:13px;
+  }
+
+  .menu button:hover{
+    background:#e0f2fe;
+    color:#111827;
+    transform:translateY(-1px);
+  }
+
+  .menu button.active{
+    background:linear-gradient(135deg, #bfdbfe, #dbeafe);
+    color:#1e3a8a;
+    box-shadow:0 0 0 1px rgba(59,130,246,0.65);
+  }
+
+  .menu-icon{
+    width:30px;height:30px;border-radius:10px;
+    background:radial-gradient(circle at 10% 0%, rgba(59,130,246,0.25), #e0f2fe);
+    display:flex;align-items:center;justify-content:center;
+    font-size:16px;
+    flex-shrink:0;
+  }
+
+  #toolsSubmenu{
+    padding-left:6px;
+    margin-top:4px;
+  }
+
+  /* MAIN AREA */
+  .main{
+    padding:16px 18px 18px;
+    background:radial-gradient(circle at top left, rgba(59,130,246,0.12), transparent 55%);
+    position:relative;
+  }
+
+  .main::before{
+    content:"";
+    position:absolute;
+    inset:0;
+    background:radial-gradient(circle at 80% 0%, rgba(45,212,191,0.16), transparent 50%);
+    opacity:0.9;
+    pointer-events:none;
+    z-index:-1;
+  }
+
+  .card{
+    background:var(--card);
+    border:1px solid var(--border-subtle);
+    border-radius:var(--radius-lg);
+    padding:18px 18px 16px;
+    box-shadow:0 10px 30px rgba(15,23,42,0.06);
+  }
+
+  .card-header{
+    display:flex;
+    justify-content:space-between;
+    align-items:center;
+    gap:12px;
+    margin-bottom:10px;
+  }
+
+  .card-title{
+    font-weight:600;
+    letter-spacing:0.01em;
+    color:#0f172a;
+  }
+
+  .card-subtitle{
+    font-size:12px;
+    color:var(--muted);
+  }
+
+  .small{
+    font-size:12px;
+    color:var(--muted);
+  }
+
+  hr{
+    border:none;
+    border-top:1px solid #e5e7eb;
+    margin:10px 0 14px;
+  }
+
+  /* INPUTS */
+  input,textarea,select{
+    width:100%;
+    padding:9px 10px;
+    margin-top:4px;
+    border-radius:var(--radius-sm);
+    border:1px solid #d1d5db;
+    background:#ffffff;
+    color:var(--text);
+    font-size:13px;
+    transition:
+      border-color .16s ease,
+      box-shadow .16s ease,
+      background .16s ease,
+      transform .08s ease;
+  }
+
+  input::placeholder, textarea::placeholder{
+    color:#9ca3af;
+  }
+
+  input:focus,textarea:focus,select:focus{
+    border-color:var(--accent);
+    box-shadow:0 0 0 1px rgba(59,130,246,0.7);
+    outline:none;
+    background:#f9fafb;
+    transform:translateY(-1px);
+  }
+
+  textarea{
+    resize:vertical;
+    min-height:68px;
+  }
+
+  .row{
+    display:flex;
+    gap:10px;
+  }
+
+  /* BUTTONS */
+  .btn{
+    background:linear-gradient(135deg, #3b82f6, #2563eb);
+    color:#f9fafb;
+    padding:9px 14px;
+    border-radius:var(--radius-md);
+    border:0;
+    cursor:pointer;
+    font-weight:600;
+    font-size:13px;
+    letter-spacing:0.01em;
+    display:inline-flex;
+    align-items:center;
+    justify-content:center;
+    gap:6px;
+    box-shadow:
+      0 0 0 1px rgba(37,99,235,0.4),
+      0 10px 25px rgba(37,99,235,0.35);
+    transition:
+      transform .08s ease,
+      box-shadow .16s ease,
+      filter .12s ease,
+      opacity .12s ease;
+  }
+
+  .btn:hover{
+    transform:translateY(-1px);
+    filter:brightness(1.03);
+    box-shadow:
+      0 0 0 1px rgba(37,99,235,0.7),
+      0 16px 30px rgba(37,99,235,0.45);
+  }
+
+  .btn:active{
+    transform:translateY(0);
+    box-shadow:
+      0 0 0 1px rgba(37,99,235,0.6),
+      0 8px 18px rgba(37,99,235,0.35);
+  }
+
+  .btn.ghost{
+    background:#ffffff;
+    color:#4b5563;
+    border:1px solid #d1d5db;
+    box-shadow:none;
+  }
+
+  .btn.ghost:hover{
+    color:#111827;
+    border-color:#9ca3af;
+    background:#f9fafb;
+  }
+
+  /* LIST TUGAS */
+  ul{
+    list-style:none;
+    padding:0;
+    margin:0;
+  }
+
+  ul.task-list{
+    display:flex;
+    flex-direction:column;
+    gap:10px;
+  }
+
+  li.item{
+    background:var(--card-soft);
+    border:1px solid #e5e7eb;
+    padding:11px 12px;
+    border-radius:var(--radius-md);
+    display:flex;
+    justify-content:space-between;
+    align-items:flex-start;
+    gap:10px;
+    font-size:13px;
+  }
+
+  li.item strong{
+    font-size:13px;
+    color:#111827;
+  }
+
+  /* CHAT */
+  .chat{
+    display:flex;
+    flex-direction:column;
+    height:620px;
+  }
+
+  .messages{
+    flex:1;
+    overflow:auto;
+    padding:10px 4px 4px;
+    display:flex;
+    flex-direction:column;
+    gap:10px;
+    scroll-behavior:smooth;
+  }
+
+  .messages::-webkit-scrollbar{
+    width:6px;
+  }
+  .messages::-webkit-scrollbar-track{
+    background:transparent;
+  }
+  .messages::-webkit-scrollbar-thumb{
+    background:#d1d5db;
+    border-radius:999px;
+  }
+
+  .bubble{
+    max-width:80%;
+    padding:10px 12px;
+    border-radius:14px;
+    font-size:13px;
+    line-height:1.5;
+    border:1px solid transparent;
+    position:relative;
+  }
+
+  .bubble.user{
+    align-self:flex-end;
+    background:linear-gradient(135deg, #bfdbfe, #93c5fd);
+    border-color:#60a5fa;
+    color:#1e3a8a;
+    box-shadow:0 8px 20px rgba(59,130,246,0.25);
+  }
+
+  .bubble.ai{
+    align-self:flex-start;
+    background:#f3f4f6;
+    border-color:#e5e7eb;
+    color:#111827;
+  }
+
+  .chat-input{
+    display:flex;
+    gap:8px;
+    padding-top:10px;
+    border-top:1px solid #e5e7eb;
+    margin-top:10px;
+  }
+
+  .chat-input input{
+    margin-top:0;
+  }
+
+  /* MODAL */
+  .modal-back{
+    position:fixed;
+    inset:0;
+    background:rgba(15,23,42,0.18);
+    display:flex;
+    justify-content:center;
+    align-items:center;
+    opacity:0;
+    pointer-events:none;
+    transition:opacity .18s ease-out;
+    z-index:50;
+  }
+
+  .modal-back.show{
+    opacity:1;
+    pointer-events:auto;
+  }
+
+  .modal{
+    background:#ffffff;
+    padding:18px 18px 16px;
+    border-radius:18px;
+    border:1px solid #e5e7eb;
+    box-shadow:0 24px 80px rgba(15,23,42,0.18);
+    width:500px;
+    max-width:100%;
+    max-height:90vh;
+    overflow:auto;
+  }
+
+  .avatar-preview{
+    width:72px;
+    height:72px;
+    border-radius:18px;
+    background:radial-gradient(circle at 15% 15%, #3b82f6, #2563eb, #1d4ed8);
+    display:flex;
+    align-items:center;
+    justify-content:center;
+    font-weight:800;
+    font-size:20px;
+    color:#eff6ff;
+    background-position:center;
+    background-size:cover;
+  }
+
+  .file-input{
+    width:100%;
+    font-size:11px;
+    margin-top:6px;
+    color:var(--muted);
+  }
+
+  .modal-actions{
+    display:flex;
+    justify-content:flex-end;
+    gap:8px;
+    margin-top:12px;
+  }
+
+  /* TOAST */
+  .toast{
+    position:fixed;
+    right:20px;
+    bottom:20px;
+    background:#111827;
+    color:#f9fafb;
+    padding:10px 14px;
+    border-radius:999px;
+    font-size:12px;
+    border:1px solid #4b5563;
+    box-shadow:0 18px 45px rgba(15,23,42,0.4);
+    opacity:0;
+    transform:translateY(10px);
+    transition:opacity .2s ease-out, transform .2s ease-out;
+    z-index:90;
+  }
+
+  .toast.show{
+    opacity:1;
+    transform:translateY(0);
+  }
+
+  /* NOTEPAD */
+  #newNoteContainer{
+    background:#f9fafb;
+    border-radius:var(--radius-md);
+    border:1px solid #e5e7eb;
+    box-shadow:0 4px 14px rgba(15,23,42,0.04);
+  }
+
+  /* font notepad dibuat HITAM */
+  #noteTitle{
+    margin-top:0;
+    font-weight:600;
+    border:none;
+    background:transparent;
+    padding:4px 0 0;
+    font-size:14px;
+    color:#111827;
+  }
+
+  #noteContent{
+    border:none;
+    background:transparent;
+    padding:6px 0 2px;
+    font-size:13px;
+    color:#111827;
+  }
+
+  #noteTitle:focus,#noteContent:focus{
+    border:none;
+    box-shadow:none;
+    outline:none;
+    background:transparent;
+    transform:none;
+  }
+
+  .notes-grid{
+    display:grid;
+    grid-template-columns:repeat(auto-fill,minmax(220px,1fr));
+    gap:12px;
+  }
+
+  .note-card{
+    background:#ffffff;
+    border:1px solid #e5e7eb;
+    border-radius:var(--radius-md);
+    padding:10px 11px;
+    cursor:pointer;
+    box-shadow:0 4px 14px rgba(15,23,42,0.06);
+    transition:
+      transform .08s ease,
+      box-shadow .16s ease,
+      border-color .16s ease,
+      background .16s ease;
+  }
+
+  .note-card:hover{
+    transform:translateY(-1px);
+    border-color:#3b82f6;
+    background:#eff6ff;
+    box-shadow:0 10px 26px rgba(37,99,235,0.18);
+  }
+
+  /* isi catatan jadi JELAS (hitam) */
+  .note-card .note-content{
+    font-size:12px;
+    color:#111827;
+    max-height:60px;
+    overflow:hidden;
+    white-space:pre-line;
+  }
+
+  /* DRAWING */
+  #drawingCanvas{
+    border:1px solid #bfdbfe;
+    border-radius:var(--radius-md);
+    background:#ffffff;
+    box-shadow:0 10px 30px rgba(15,23,42,0.08);
+    max-width:100%;
+    display:block;
+  }
+
+  /* RESPONSIVE */
+  @media(max-width:900px){
+    .app{
+      grid-template-columns:1fr;
+      margin:10px;
+    }
+    .sidebar{
+      border-right:none;
+      border-bottom:1px solid #e5e7eb;
+    }
+    .chat{
+      height:520px;
+    }
+  }
+
+  @media(max-width:640px){
+    .app{
+      margin:6px;
+      border-radius:18px;
+    }
+    .sidebar-header{
+      margin-bottom:10px;
+    }
+    .sidebar{
+      padding:12px;
+    }
+    .main{
+      padding:12px;
+    }
+    .card{
+      padding:14px 12px 12px;
+    }
+    .chat{
+      height:480px;
+    }
+  }
+  </style>
+</head>
+<body>
+  <div class="app" role="application">
+    <aside class="sidebar" id="sidebar" aria-label="Sidebar utama">
+      <div class="sidebar-header">
+        <div id="avatar" class="avatar" aria-hidden="true">ST</div>
+        <div class="sidebar-title">
+          <div id="sideName" class="sidebar-title-main">Siswa</div>
+          <div id="sideEmail" class="sidebar-title-sub">-</div>
+          <div class="sidebar-plan-pill">
+            <span class="sidebar-plan-dot"></span>
+            <span id="currentPlanBadge">Basic Plan</span>
+          </div>
+        </div>
+      </div>
+
+      <nav class="menu" role="navigation" aria-label="Menu">
+        <div class="menu-group-label">Workspace</div>
+        <button id="menuProfile" class="active" title="Profil" aria-controls="panelProfile">
+          <div class="menu-icon" aria-hidden="true">👤</div>
+          <div>Profil</div>
+        </button>
+
+        <button id="menuView" title="Lihat Tugas" aria-controls="panelView">
+          <div class="menu-icon" aria-hidden="true">📋</div>
+          <div>Lihat Tugas</div>
+        </button>
+
+        <button id="menuAdd" title="Tambah Tugas" aria-controls="panelAdd">
+          <div class="menu-icon" aria-hidden="true">➕</div>
+          <div>Tambah Tugas</div>
+        </button>
+
+        <button id="menuChat" title="Chat AI" aria-controls="panelChat">
+          <div class="menu-icon" aria-hidden="true">💬</div>
+          <div>Chat</div>
+        </button>
+
+        <div class="menu-group-label">Tools</div>
+        <button id="menuTools" title="Tools" aria-controls="panelTools">
+          <div class="menu-icon" aria-hidden="true">🧰</div>
+          <div>Tools</div>
+        </button>
+
+        <div id="toolsSubmenu" style="padding-left:6px;display:none;">
+          <button id="menuNotepad" title="Notepad (Pro)">
+            <div class="menu-icon" aria-hidden="true">📝</div>
+            <div>Notepad (Pro)</div>
+          </button>
+          <button id="menuDrawing" title="Drawing (Pro)">
+            <div class="menu-icon" aria-hidden="true">✍️</div>
+            <div>Drawing (Pro)</div>
+          </button>
+        </div>
+      </nav>
+    </aside>
+
+    <main class="main" id="mainContent">
+      <!-- PROFILE -->
+      <section id="panelProfile" class="card" aria-labelledby="profile-heading" style="display:none">
+        <div class="card-header">
+          <div>
+            <div class="card-subtitle">Profil</div>
+            <div class="card-title" id="profileName">Siswa</div>
+          </div>
+          <div>
+            <button id="editProfileBtn" class="btn ghost" aria-haspopup="dialog" aria-controls="profileModal">
+              Edit Profil
+            </button>
+          </div>
+        </div>
+
+        <hr/>
+
+        <div style="display:flex;gap:12px;align-items:center">
+          <div id="profileAvatarDisplay" class="avatar-preview" aria-hidden="true">ST</div>
+
+          <div>
+            <div id="profileEmail" class="small">-</div>
+            <div style="margin-top:8px">
+              <div class="small">Plan saat ini:</div>
+              <strong id="currentPlanLabel">BASIC</strong>
+            </div>
+          </div>
+        </div>
+
+        <div style="margin-top:12px" class="small">
+          Edit profil untuk ubah nama, email, atau foto. Perbandingan paket ada di bawah ini.
+        </div>
+
+        <div style="margin-top:16px">
+          <div class="small" style="margin-bottom:8px;font-weight:700">Perbandingan Paket</div>
+
+          <div style="display:flex;gap:12px;width:100%;align-items:stretch;justify-content:space-between;flex-wrap:wrap;">
+            <div style="flex:1;min-width:220px;padding:14px;border-radius:12px;border:1px solid #e5e7eb;background:#ffffff;" role="region" aria-label="Basic plan">
+              <strong style="font-size:16px">Basic</strong>
+              <div style="font-size:20px;font-weight:800;margin-top:4px">Rp0</div>
+              <div class="small" style="margin-top:8px">
+                • Tambah, hapus, tandai tugas<br>
+                • Chat dasar (deadline terdekat, minggu ini)
+              </div>
+              <button id="subscribeBasic" class="btn ghost" style="width:100%;margin-top:12px" aria-pressed="false">
+                Gunakan Basic
+              </button>
+            </div>
+
+            <div style="flex:1;min-width:220px;padding:14px;border-radius:12px;border:1px solid rgba(59,130,246,0.7);background:linear-gradient(135deg,#eff6ff,#dbeafe);" role="region" aria-label="Pro plan">
+              <strong style="font-size:16px">Pro</strong>
+              <div style="font-size:20px;font-weight:800;margin-top:4px">Rp120.000 / bln</div>
+              <div class="small" style="margin-top:8px">
+                • Tugas Prioritas<br>
+                • Chat lanjutan (Lebih Luas)<br>
+                • Ekspor CSV<br>
+                • Drawing Mode <br>
+                • Notepad Pribadi <br>
+                
+              </div>
+              <button id="subscribePro" class="btn" style="width:100%;margin-top:12px" aria-pressed="false">
+                Subscribe Pro
+              </button>
+            </div>
+          </div>
+        </div>
+      </section>
+
+      <!-- VIEW TASKS -->
+      <section id="panelView" class="card" style="display:none" aria-labelledby="view-heading">
+        <div class="card-header">
+          <div>
+            <div class="card-subtitle">Daftar Tugas</div>
+            <div class="card-title">Timeline Pekerjaan</div>
+          </div>
+          <div class="small">Urut berdasarkan tanggal (atau prioritas jika Pro)</div>
+        </div>
+
+        <hr/>
+        <ul id="taskList" class="task-list" aria-live="polite"></ul>
+      </section>
+
+      <!-- ADD TASK -->
+      <section id="panelAdd" class="card" style="display:none" aria-labelledby="add-heading">
+        <div class="card-header">
+          <div>
+            <div class="card-subtitle">Form Tugas</div>
+            <div class="card-title">Tambahkan Tugas Baru</div>
+          </div>
+          <div class="small">Gunakan Priority & Note jika Pro</div>
+        </div>
+
+        <hr/>
+
+        <label>Nama Tugas</label>
+        <input id="name" type="text" placeholder="Contoh: Tugas Kecerdasan Buatan">
+
+        <div class="row" style="margin-top:6px">
+          <div style="flex:1">
+            <label>Deadline</label>
+            <input id="date" type="date">
+          </div>
+          <div style="width:120px">
+            <label>Priority</label>
+            <select id="priority">
+              <option value="high">High</option>
+              <option value="medium" selected>Medium</option>
+              <option value="low">Low</option>
+            </select>
+          </div>
+        </div>
+
+        <label style="margin-top:8px;display:block;">Note</label>
+        <textarea id="note" rows="2" placeholder="Catatan singkat (Pro)"></textarea>
+
+        <div style="display:flex;gap:8px;margin-top:10px">
+          <button id="btnAdd" class="btn">Tambahkan</button>
+          <button id="btnClear" class="btn ghost">Hapus Semua</button>
+        </div>
+      </section>
+
+      <!-- CHAT -->
+      <section id="panelChat" class="card chat" style="display:none" aria-labelledby="chat-heading">
+        <div class="card-header" style="margin-bottom:6px">
+          <div>
+            <div class="card-subtitle">Chat dengan AI</div>
+            <div class="card-title">SmartTask AI</div>
+          </div>
+          <div class="small">Tip: "deadline terdekat", "urut prioritas" (Pro)</div>
+        </div>
+
+        <div id="messages" class="messages" aria-live="polite"></div>
+
+        <div class="chat-input">
+          <input id="chatInput" placeholder="Tulis pesan..." aria-label="Pesan"/>
+          <button id="btnSend" class="btn">Kirim</button>
+        </div>
+      </section>
+
+      <!-- NOTEPAD -->
+      <section id="panelNotepad" class="card" aria-labelledby="notepad-heading" style="display:none">
+        <div class="card-header">
+          <div>
+            <div class="card-subtitle">Notepad (Fitur Pro)</div>
+            <div class="card-title">Catatan Pribadi</div>
+          </div>
+        </div>
+
+        <hr/>
+
+        <div id="newNoteContainer" style="padding:12px;margin-bottom:16px;">
+          <input type="text" id="noteTitle" placeholder="Judul"/>
+          <textarea id="noteContent" rows="3" placeholder="Tulis catatan..."></textarea>
+          <button id="saveNoteBtn" class="btn" style="float:right;margin-top:6px">Simpan Catatan</button>
+          <div style="clear:both;"></div>
+        </div>
+
+        <div id="notesList" class="notes-grid"></div>
+      </section>
+
+      <!-- DRAWING -->
+      <section id="panelDrawing" class="card" style="display:none" aria-labelledby="drawing-heading">
+        <div class="card-header">
+          <div>
+            <div class="card-subtitle">Drawing (Fitur Pro)</div>
+            <div class="card-title">Sketchpad Sederhana</div>
+          </div>
+        </div>
+
+        <hr/>
+
+        <div style="margin-bottom:12px;display:flex;gap:8px;align-items:center;flex-wrap:wrap;">
+          <input type="color" id="colorPicker" value="#6366f1" title="Pilih Warna"
+                style="width:40px;height:34px;padding:0;border-radius:999px;border:1px solid #d1d5db;background:transparent;">
+          <select id="lineWidth" style="width:150px;">
+            <option value="2">Tipis (2px)</option>
+            <option value="5" selected>Normal (5px)</option>
+            <option value="10">Tebal (10px)</option>
+          </select>
+          <button id="clearCanvasBtn" class="btn ghost">Hapus Gambar</button>
+        </div>
+
+        <canvas id="drawingCanvas" width="800" height="500"></canvas>
+      </section>
+    </main>
+  </div>
+
+  <!-- MODAL PROFIL -->
+  <div id="profileModal" class="modal-back" aria-hidden="true" role="dialog" aria-modal="true" aria-labelledby="modalTitle">
+    <div class="modal" role="document">
+      <h3 id="modalTitle" style="margin:0 0 4px;">Edit Profil</h3>
+      <div class="small">Ubah nama, email, dan foto profil (preview tersedia).</div>
+
+      <div style="display:grid;grid-template-columns:96px 1fr;gap:12px;margin-top:12px;align-items:start">
+        <div style="display:flex;flex-direction:column;gap:8px;align-items:center">
+          <div id="modalAvatarPreview" class="avatar-preview" aria-hidden="true">ST</div>
+          <input id="avatarFileInput" class="file-input" type="file" accept="image/*" aria-label="Upload foto profil"/>
+        </div>
+
+        <div>
+          <label class="small" for="modalName">Nama</label>
+          <input id="modalName" type="text" placeholder="Nama lengkap"/>
+
+          <label class="small" for="modalEmail" style="margin-top:4px;display:block;">Email</label>
+          <input id="modalEmail" type="email" placeholder="email@domain.com"/>
+
+          <div class="modal-actions">
+            <button id="cancelProfileModalBtn" class="btn ghost">Batal</button>
+            <button id="saveProfileModalBtn" class="btn">Simpan</button>
+          </div>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <!-- MODAL NOTE (FOKUS SATU CATATAN) -->
+  <div id="noteModal" class="modal-back" aria-hidden="true" role="dialog" aria-modal="true" aria-labelledby="noteModalTitle">
+    <div class="modal" role="document">
+      <h3 id="noteModalTitle">Judul Catatan</h3>
+      <div id="noteModalBody" style="white-space:pre-wrap;margin-top:8px;font-size:13px;"></div>
+      <div class="modal-actions">
+        <button id="deleteNoteModalBtn" class="btn ghost">Hapus</button>
+        <button id="closeNoteModalBtn" class="btn">Tutup</button>
+      </div>
+    </div>
+  </div>
+
+  <div id="toast" class="toast" role="status" aria-live="polite"></div>
+
+  <script>
+    const id = s => document.getElementById(s);
+    const toast = id('toast');
+
+    function showToast(msg, ms=2200){
+      toast.textContent = msg;
+      toast.classList.add('show');
+      setTimeout(()=>toast.classList.remove('show'), ms);
+    }
+    function escapeHtml(s){
+      return (s||'')
+        .replaceAll('&','&amp;')
+        .replaceAll('<','&lt;')
+        .replaceAll('>','&gt;');
+    }
+
+    async function apiGET(path){
+      const r = await fetch(path);
+      return r.ok ? r.json() : null;
+    }
+    async function apiPOST(path, body){
+      const r = await fetch(path,{
+        method:'POST',
+        headers:{'Content-Type':'application/json'},
+        body:JSON.stringify(body)
+      });
+      return r.json();
+    }
+    async function apiPATCH(path, body){
+      const r = await fetch(path,{
+        method:'PATCH',
+        headers:{'Content-Type':'application/json'},
+        body:JSON.stringify(body)
+      });
+      return r.json();
+    }
+    async function apiDELETE(path){
+      const r = await fetch(path,{method:'DELETE'});
+      return r.json();
+    }
+
+    const panels = {
+      profile:id('panelProfile'),
+      view:id('panelView'),
+      add:id('panelAdd'),
+      chat:id('panelChat'),
+      notepad:id('panelNotepad'),
+      drawing:id('panelDrawing')
+    };
+    let drawingInitialized = false;
+
+    function setActiveMenu(key){
+      ['menuProfile','menuView','menuAdd','menuChat','menuNotepad','menuDrawing','menuTools']
+        .forEach(n=>{
+          const el=id(n);
+          if(el) el.classList.remove('active');
+        });
+
+      const isTool = (key==='notepad' || key==='drawing');
+      if(id('toolsSubmenu')) id('toolsSubmenu').style.display = isTool ? 'block':'none';
+
+      if(key==='profile') id('menuProfile')?.classList.add('active');
+      if(key==='view') id('menuView')?.classList.add('active');
+      if(key==='add') id('menuAdd')?.classList.add('active');
+      if(key==='chat') id('menuChat')?.classList.add('active');
+      if(isTool){
+        id('menuTools')?.classList.add('active');
+        if(key==='notepad') id('menuNotepad')?.classList.add('active');
+        if(key==='drawing') id('menuDrawing')?.classList.add('active');
+      }
+
+      Object.values(panels).forEach(p=>{ if(p) p.style.display='none'; });
+      if(panels[key]){
+        panels[key].style.display='block';
+        panels[key].querySelector('input,button,textarea')?.focus();
+      }
+
+      if(key==='notepad') loadNotes();
+      if(key==='drawing') initDrawingCanvas();
+    }
+
+    id('menuProfile').addEventListener('click',()=>setActiveMenu('profile'));
+    id('menuView').addEventListener('click',()=>setActiveMenu('view'));
+    id('menuAdd').addEventListener('click',()=>setActiveMenu('add'));
+    id('menuChat').addEventListener('click',()=>setActiveMenu('chat'));
+    id('menuTools').addEventListener('click',()=>setActiveMenu('notepad'));
+    id('menuNotepad').addEventListener('click',()=>setActiveMenu('notepad'));
+    id('menuDrawing').addEventListener('click',()=>setActiveMenu('drawing'));
+
+    async function loadProfile(){
+      const p = await apiGET('/api/profile');
+      if(!p) return;
+      id('profileName').textContent = p.name || 'Siswa';
+      id('sideName').textContent = p.name || 'Siswa';
+      id('sideEmail').textContent = p.email || '';
+      id('profileEmail').textContent = p.email || '';
+      id('currentPlanLabel').textContent = (p.plan||'basic').toUpperCase();
+      id('currentPlanBadge').textContent = ((p.plan||'basic').toUpperCase()) + ' Plan';
+
+      id('profileAvatarDisplay').style.backgroundImage='';
+      id('avatar').style.backgroundImage='';
+      if(p.avatar){
+        id('avatar').style.backgroundImage=`url(${p.avatar})`;
+        id('avatar').textContent='';
+        id('profileAvatarDisplay').style.backgroundImage=`url(${p.avatar})`;
+        id('profileAvatarDisplay').textContent='';
+      }else{
+        const initials=(p.name||'S').slice(0,2).toUpperCase();
+        id('avatar').textContent=initials;
+        id('profileAvatarDisplay').textContent=initials;
+      }
+    }
+
+    id('subscribePro').addEventListener('click',async ()=>{
+      const res=await apiPOST('/api/subscribe',{plan:'pro'});
+      if(res && res.profile){showToast('Berhasil subscribe PRO');loadProfile();loadTasks();}
+      else showToast('Gagal subscribe');
+    });
+    id('subscribeBasic').addEventListener('click',async ()=>{
+      const res=await apiPOST('/api/subscribe',{plan:'basic'});
+      if(res && res.profile){showToast('Berhasil set ke BASIC');loadProfile();loadTasks();}
+      else showToast('Gagal');
+    });
+
+    const profileModal=id('profileModal');
+    const avatarInput=id('avatarFileInput');
+    const avatarPreview=id('modalAvatarPreview');
+
+    function closeProfileModal(){
+      if(profileModal){
+        profileModal.classList.remove('show');
+        profileModal.setAttribute('aria-hidden','true');
+      }
+    }
+
+    id('editProfileBtn').addEventListener('click',async ()=>{
+      const p=await apiGET('/api/profile');
+      if(!p) return;
+      id('modalName').value=p.name || '';
+      id('modalEmail').value=p.email || '';
+      if(p.avatar){
+        avatarPreview.style.backgroundImage=`url(${p.avatar})`;
+        avatarPreview.textContent='';
+      }else{
+        avatarPreview.style.backgroundImage='';
+        avatarPreview.textContent=(p.name||'S').slice(0,2).toUpperCase();
+      }
+      avatarInput.value='';
+      profileModal.classList.add('show');
+      profileModal.setAttribute('aria-hidden','false');
+      id('modalName').focus();
+    });
+
+    id('cancelProfileModalBtn').addEventListener('click',()=>closeProfileModal());
+
+    avatarInput.addEventListener('change',async ev=>{
+      const f=ev.target.files && ev.target.files[0];
+      if(!f) return;
+      try{
+        const dataUrl=await fileToDataURL(f);
+        avatarPreview.style.backgroundImage=`url(${dataUrl})`;
+        avatarPreview.textContent='';
+      }catch(e){showToast('Gagal membaca file');}
+    });
+
+    id('saveProfileModalBtn').addEventListener('click',async ()=>{
+      const name=id('modalName').value.trim();
+      const email=id('modalEmail').value.trim();
+      const file=avatarInput.files && avatarInput.files[0];
+      let avatarData=null;
+      if(file){
+        try{avatarData=await fileToDataURL(file);}
+        catch(e){showToast('Gagal membaca file');return;}
+      }
+      const payload={name,email};
+      if(avatarData) payload.avatar=avatarData;
+      const res=await apiPATCH('/api/profile',payload);
+      if(res && res.profile){
+        showToast('Profil tersimpan');
+        closeProfileModal();
+        await loadProfile();
+      }else showToast('Gagal menyimpan profil');
+    });
+
+    function fileToDataURL(file){
+      return new Promise((resolve,reject)=>{
+        const reader=new FileReader();
+        reader.onload=()=>resolve(reader.result);
+        reader.onerror=()=>reject(new Error('Gagal membaca file'));
+        reader.readAsDataURL(file);
+      });
+    }
+
+    async function loadTasks(){
+      const arr=await apiGET('/api/tasks') || [];
+      renderTasks(arr);
+    }
+    function renderTasks(arr){
+      const ul=id('taskList'); if(!ul) return;
+      ul.innerHTML='';
+      const plan=id('currentPlanLabel').textContent.toLowerCase();
+      if(plan==='pro'){
+        const order={high:0,medium:1,low:2};
+        arr.sort((a,b)=>(order[a.priority||'medium']-order[b.priority||'medium']) || (new Date(a.deadline)-new Date(b.deadline)));
+      }else{
+        arr.sort((a,b)=>new Date(a.deadline)-new Date(b.deadline));
+      }
+      for(const t of arr){
+        const li=document.createElement('li'); li.className='item';
+        li.innerHTML=`
+          <div>
+            <strong>${escapeHtml(t.name)}</strong>
+            <div class="small">${new Date(t.deadline).toLocaleDateString('id-ID')} • ${t.priority?t.priority.toUpperCase():''}</div>
+            <div class="small">${t.note?'Note: '+escapeHtml(t.note):''}</div>
+          </div>
+          <div style="display:flex;flex-direction:column;gap:6px">
+            <button class="btn ghost" onclick="markDone('${t.id}')">${t.done?'Batal':'Selesai'}</button>
+            <button class="btn ghost" onclick="deleteTask('${t.id}')">Hapus</button>
+          </div>`;
+        ul.appendChild(li);
+      }
+    }
+
+    id('btnAdd').addEventListener('click',async ()=>{
+      const name=id('name').value.trim();
+      const date=id('date').value;
+      const priority=id('priority').value;
+      const note=id('note').value;
+      if(!name || !date){showToast('Isi nama & tanggal');return;}
+      const res=await apiPOST('/api/tasks',{name,deadline:date,priority,note});
+      if(res && res.ok){
+        showToast('Tugas ditambahkan');
+        id('name').value='';id('date').value='';id('note').value='';
+        loadTasks();setActiveMenu('view');
+      }
+    });
+
+    id('btnClear').addEventListener('click',async ()=>{
+      if(!confirm('Hapus semua tugas?')) return;
+      await apiDELETE('/api/tasks');
+      showToast('Semua tugas dihapus');
+      loadTasks();
+    });
+
+    async function deleteTask(idTask){
+      await fetch('/api/tasks/'+idTask,{method:'DELETE'});
+      showToast('Tugas dihapus');loadTasks();
+    }
+    async function markDone(idTask){
+      await fetch('/api/tasks/'+idTask,{
+        method:'PATCH',
+        headers:{'Content-Type':'application/json'},
+        body:JSON.stringify({done:true})
+      });
+      showToast('Tugas ditandai selesai');loadTasks();
+    }
+
+    function addUserBubble(t){
+      const d=document.createElement('div');
+      d.className='bubble user'; d.textContent=t;
+      id('messages').appendChild(d);
+      id('messages').scrollTop=id('messages').scrollHeight;
+    }
+    function addAIBubble(t){
+      const d=document.createElement('div');
+      d.className='bubble ai'; d.textContent=t;
+      id('messages').appendChild(d);
+      id('messages').scrollTop=id('messages').scrollHeight;
+    }
+
+    id('btnSend').addEventListener('click',async ()=>{
+      const q=id('chatInput').value.trim();
+      if(!q) return;
+      addUserBubble(q);
+      id('chatInput').value='';
+      const res=await fetch('/api/query',{
+        method:'POST',
+        headers:{'Content-Type':'application/json'},
+        body:JSON.stringify({q})
+      });
+      const j=await res.json();
+      addAIBubble(j.reply || 'Maaf');
+    });
+
+    /* NOTEPAD */
+    const NOTE_KEY='smarttask_notes';
+    function getNotes(){
+      const notes=localStorage.getItem(NOTE_KEY);
+      return notes?JSON.parse(notes):[];
+    }
+    function saveNotes(notes){
+      localStorage.setItem(NOTE_KEY,JSON.stringify(notes));
+    }
+
+    let currentNoteId = null;
+    const noteModal = id('noteModal');
+    const noteModalTitle = id('noteModalTitle');
+    const noteModalBody = id('noteModalBody');
+
+    function openNoteModal(note){
+      currentNoteId = note.id;
+      noteModalTitle.textContent = note.title;
+      noteModalBody.textContent = note.content;
+      noteModal.classList.add('show');
+      noteModal.setAttribute('aria-hidden','false');
+    }
+    function closeNoteModal(){
+      noteModal.classList.remove('show');
+      noteModal.setAttribute('aria-hidden','true');
+      currentNoteId = null;
+    }
+
+    function renderNotes(){
+      const notes=getNotes();
+      const listContainer=id('notesList');
+      if(!listContainer) return;
+      listContainer.innerHTML='';
+
+      if(notes.length===0){
+        listContainer.innerHTML=`<div class="small" style="grid-column:1 / -1;text-align:center;padding:20px;color:var(--muted)">Belum ada catatan. Tambahkan catatan baru di atas!</div>`;
+        return;
+      }
+
+      notes.forEach(note=>{
+        const noteCard=document.createElement('div');
+        noteCard.className='note-card';
+        noteCard.innerHTML=`
+          <strong style="display:block;margin-bottom:4px;color:#111827;font-size:13px;">${escapeHtml(note.title)}</strong>
+          <p class="note-content">${escapeHtml(note.content)}</p>
+        `;
+        noteCard.addEventListener('click',()=>openNoteModal(note));
+        listContainer.appendChild(noteCard);
+      });
+    }
+
+    id('saveNoteBtn').addEventListener('click',()=>{
+      const title=id('noteTitle').value.trim();
+      const content=id('noteContent').value.trim();
+      if(!title && !content){showToast('Isi judul atau catatan!');return;}
+      const newNote={id:Date.now().toString(),title:title || 'Catatan Tanpa Judul',content};
+      const notes=getNotes();
+      notes.unshift(newNote);
+      saveNotes(notes);
+      renderNotes();
+      id('noteTitle').value='';id('noteContent').value='';
+      showToast('Catatan disimpan!');
+    });
+
+    function loadNotes(){ renderNotes(); }
+
+    id('closeNoteModalBtn').addEventListener('click',()=>closeNoteModal());
+    id('deleteNoteModalBtn').addEventListener('click',()=>{
+      if(!currentNoteId) return;
+      let notes=getNotes();
+      notes=notes.filter(n=>n.id!==currentNoteId);
+      saveNotes(notes);
+      renderNotes();
+      closeNoteModal();
+      showToast('Catatan dihapus.');
+    });
+
+    /* DRAWING */
+    function initDrawingCanvas(){
+      if(drawingInitialized) return;
+      const canvas=id('drawingCanvas');
+      if(!canvas) return;
+      drawingInitialized=true;
+      const ctx=canvas.getContext('2d');
+
+      const containerWidth=canvas.parentElement.clientWidth;
+      canvas.width=containerWidth;
+
+      let isDrawing=false;
+      let lastX=0,lastY=0;
+      let lineWidth=parseInt(id('lineWidth').value);
+      let strokeColor=id('colorPicker').value;
+
+      id('clearCanvasBtn').onclick=()=>{ctx.clearRect(0,0,canvas.width,canvas.height);};
+      id('colorPicker').onchange=e=>{strokeColor=e.target.value;};
+      id('lineWidth').onchange=e=>{lineWidth=parseInt(e.target.value);};
+
+      function draw(e){
+        if(!isDrawing) return;
+        const rect=canvas.getBoundingClientRect();
+        const currentX=e.clientX-rect.left;
+        const currentY=e.clientY-rect.top;
+        ctx.beginPath();
+        ctx.moveTo(lastX,lastY);
+        ctx.lineTo(currentX,currentY);
+        ctx.strokeStyle=strokeColor;
+        ctx.lineWidth=lineWidth;
+        ctx.lineCap='round';
+        ctx.stroke();
+        [lastX,lastY]=[currentX,currentY];
+      }
+
+      canvas.addEventListener('mousedown',e=>{
+        isDrawing=true;
+        const rect=canvas.getBoundingClientRect();
+        [lastX,lastY]=[e.clientX-rect.left,e.clientY-rect.top];
+      });
+      canvas.addEventListener('mousemove',draw);
+      canvas.addEventListener('mouseup',()=>isDrawing=false);
+      canvas.addEventListener('mouseout',()=>isDrawing=false);
+
+      canvas.addEventListener('touchstart',e=>{
+        e.preventDefault();
+        isDrawing=true;
+        const rect=canvas.getBoundingClientRect();
+        const t=e.touches[0];
+        [lastX,lastY]=[t.clientX-rect.left,t.clientY-rect.top];
+      },{passive:false});
+      canvas.addEventListener('touchmove',e=>{
+        if(!isDrawing) return;
+        e.preventDefault();
+        const rect=canvas.getBoundingClientRect();
+        const t=e.touches[0];
+        draw({clientX:t.clientX,clientY:t.clientY});
+      },{passive:false});
+      canvas.addEventListener('touchend',()=>isDrawing=false);
+    }
+
+    (async ()=>{
+      await loadProfile();
+      await loadTasks();
+      setActiveMenu('chat'); // default langsung ke Chat
+      addAIBubble('Halo! SmartTask AI siap membantu. Mulai dengan mengetik tugas atau pertanyaanmu.');
+    })();
+
+    if(profileModal){
+      window.addEventListener('keydown',e=>{
+        if(e.key==='Escape' && profileModal.classList.contains('show')) closeProfileModal();
+      });
+      profileModal.addEventListener('click',e=>{
+        if(e.target===profileModal) closeProfileModal();
+      });
+    }
+    if(noteModal){
+      window.addEventListener('keydown',e=>{
+        if(e.key==='Escape' && noteModal.classList.contains('show')) closeNoteModal();
+      });
+      noteModal.addEventListener('click',e=>{
+        if(e.target===noteModal) closeNoteModal();
+      });
+    }
+  </script>
+</body>
+</html>
